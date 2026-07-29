@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="4a9c63e9-e400-479c-ab47-572114664b10" name="Changes" comment="" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="module-info" />
+        <option value="Class" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 1
+}</component>
+  <component name="ProjectId" id="30ayhvUK2dfgLVGKh3lf8Xdbd9U" />
+  <component name="ProjectLevelVcsManager">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
+  <component name="ProjectViewState">
+    <option name="flattenPackages" value="true" />
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Application.E1IDE (1).executor": "Run",
+    "Application.E1IDE (2).executor": "Run",
+    "Application.E1IDE.executor": "Run",
+    "Application.HistoryReader (1).executor": "Run",
+    "Application.HistoryReader (2).executor": "Run",
+    "Application.HistoryReader (3).executor": "Run",
+    "Application.HistoryReader (4).executor": "Run",
+    "Application.HistoryReader (5).executor": "Run",
+    "Application.HistoryReader.executor": "Debug",
+    "Application.MySimpleWindow.executor": "Run",
+    "Application.com.e1ide.E1IDE.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "master",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "D:/(+)/bidzaar/util/E1IDE",
+    "project.structure.last.edited": "Project",
+    "project.structure.proportion": "0.15",
+    "project.structure.side.proportion": "0.2",
+    "settings.editor.selected.configurable": "reference.settingsdialog.IDE.editor.colors.General"
+  }
+}]]></component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="E:\(+)\bidzaar\util\E1IDE\E1IDE\src\main\java" />
+      <recent name="E:\(+)\bidzaar\util\E1IDE\E1IDE\src\main" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Application.HistoryReader">
+    <configuration name="E1IDE" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.e1ide.E1IDE" />
+      <module name="E1IDE" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.e1ide.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HistoryReader (2)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.e1ide.HistoryReader" />
+      <module name="E1IDE" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.e1ide.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HistoryReader (3)" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.e1ide.HistoryReader" />
+      <module name="E1IDE" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.e1ide.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="HistoryReader" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.e1ide.HistoryReader" />
+      <module name="E1IDE" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.e1ide.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <configuration name="Start" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <option name="MAIN_CLASS_NAME" value="com.e1ide.Start" />
+      <module name="E1IDE" />
+      <extension name="coverage">
+        <pattern>
+          <option name="PATTERN" value="com.e1ide.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <method v="2">
+        <option name="Make" enabled="true" />
+      </method>
+    </configuration>
+    <recent_temporary>
+      <list>
+        <item itemvalue="Application.HistoryReader" />
+        <item itemvalue="Application.Start" />
+        <item itemvalue="Application.HistoryReader (3)" />
+        <item itemvalue="Application.E1IDE" />
+        <item itemvalue="Application.HistoryReader (2)" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="4a9c63e9-e400-479c-ab47-572114664b10" name="Changes" comment="" />
+      <created>1753880101272</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1753880101272</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="XDebuggerManager">
+    <watches-manager>
+      <configuration name="Application">
+        <watch expression="date" />
+        <watch expression="doc" language="JAVA" />
+        <watch expression="filePathField.getText()" />
+        <watch expression="eventString" />
+      </configuration>
+    </watches-manager>
+  </component>
+</project>
