@@ -10,6 +10,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.io.File;
+import java.util.Vector;
 
 public class W_HistoryReader extends JFrame {
     private JPanel buttonsPanel;
@@ -36,6 +37,9 @@ public class W_HistoryReader extends JFrame {
     private JPanel historyTabPanel;
     private DefaultTableModel dtm;
     private DefaultTableModel dtmFilt;
+    private Vector<Vector<Object>> historyTableVector = new Vector<>();
+    private Vector<Object> historyTableRowVector;
+    private Vector<Object> historyColVector = new Vector<>();
 
     public W_HistoryReader() throws HeadlessException {
 
@@ -86,11 +90,11 @@ public class W_HistoryReader extends JFrame {
                 Object source = e.getSource();
                 boolean isSelected = (e.getStateChange() == ItemEvent.SELECTED);
 
-                if (source == filter){
+                if (source == filter) {
                     System.out.println("Чекбокс фильтр " + isSelected);
                 }
 
-                if (source == seek){
+                if (source == seek) {
                     System.out.println("Чекбокс следить " + isSelected);
                 }
             }
@@ -183,7 +187,17 @@ public class W_HistoryReader extends JFrame {
         };
         tableFilter.setModel(dtmFilt);
 
-        dtm = new DefaultTableModel(new Object[]{"Действие", "Поле", "До", "После", "Фильтр", "Следить"}, 0) {
+        historyColVector = new Vector<>();
+        historyColVector.add("Действие");
+        historyColVector.add("Поле");
+        historyColVector.add("До");
+        historyColVector.add("После");
+        historyColVector.add("Фильтр");
+        historyColVector.add("Следить");
+
+
+//        dtm = new DefaultTableModel(new Object[]{"Действие", "Поле", "До", "После", "Фильтр", "Следить"}, 0) {
+        dtm = new DefaultTableModel(historyColVector, 0) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
                 if (columnIndex <= 3) {
@@ -277,21 +291,39 @@ public class W_HistoryReader extends JFrame {
         return searchFilterField.getText();
     }
 
+    public void clearHistoryVector() {
+        historyTableVector.clear();
+    }
+
     public void addHistoryTableRow(String val1, String val2, String val3, String val4) {
         val1 = val1.trim();
         val2 = val2.trim();
         val3 = val3.trim();
         val4 = val4.trim();
 
-        String[] tr = new String[4];
-        tr[0] = val1;
-        tr[1] = val2;
-        tr[2] = val3;
-        tr[3] = val4;
-        dtm.addRow(tr);
+//        String[] tr = new String[4];
+//        tr[0] = val1;
+//        tr[1] = val2;
+//        tr[2] = val3;
+//        tr[3] = val4;
+//        dtm.addRow(tr);
+
+        historyTableRowVector = new Vector<>();
+        historyTableRowVector.add(val1);
+        historyTableRowVector.add(val2);
+        historyTableRowVector.add(val3);
+        historyTableRowVector.add(val4);
+
+        historyTableVector.add(historyTableRowVector);
+
     }
 
-    private void refreshAll(){
+    public void insertVectorHistoryInTable() {
+//        dtm.setRowCount(0);
+        dtm.setDataVector(historyTableVector, historyColVector);
+    }
+
+    private void refreshAll() {
         HistoryReader.parseFile(filePathField.getText());
         HistoryReader.fillTheTables();
         HistoryReader.refreshFilterCollection();

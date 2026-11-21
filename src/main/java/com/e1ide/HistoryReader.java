@@ -13,12 +13,12 @@ public class HistoryReader extends JFrame {
 
     //    private ArrayList<Calendar> dates = new ArrayList<>();
     private static ArrayList<String> evIds = new ArrayList<>();
-    private static HashMap<String, Event> events = new HashMap<>();
+    //    private static HashMap<String, Event> events = new HashMap<>();
     private static ArrayList<Event> eventsall = new ArrayList<>();
     private static AllFields allFields = new AllFields();
     private static HashMap<String, Boolean> filter = new HashMap<>();
     private static HashMap<String, Boolean> seek = new HashMap<>();
-    private static DefaultTableModel dtm;
+    //    private static DefaultTableModel dtm;
     private static DefaultTableModel dtmFilt;
     public static W_HistoryReader window = new W_HistoryReader();
 
@@ -32,7 +32,7 @@ public class HistoryReader extends JFrame {
     public static void main(String[] args) {
         // Создаём экземпляр нашего окна
 //        HistoryReader window = new HistoryReader();
-        dtm = window.getDtm();
+//        dtm = window.getDtm();
         dtmFilt = window.getDtmFilt();
         // Делаем окно видимым
         window.setVisible(true);
@@ -47,6 +47,7 @@ public class HistoryReader extends JFrame {
 
 //        dates.clear();
         evIds.clear();
+        eventsall.clear();
 
         String[] spltStr;
         String evId;
@@ -85,7 +86,7 @@ public class HistoryReader extends JFrame {
             event.setDate(date);
             event.setDocID(docID);
             evIds.add(evId);
-            events.put(evId, event);
+//            events.put(evId, event);
             eventsall.add(event);
         }
 
@@ -96,8 +97,8 @@ public class HistoryReader extends JFrame {
     public static void fillTheTables() {
 
 //        refreshFilterCollection();
-        dtm.setRowCount(0);
-        window.tableHistory.setModel(dtm);
+//        dtm.setRowCount(0);
+//        window.tableHistory.setModel(dtm);
         dtmFilt.setRowCount(0);
 
         ArrayList<String> fields;
@@ -126,7 +127,7 @@ public class HistoryReader extends JFrame {
 
 //        refreshFilterCollection();
 
-        dtm.setRowCount(0);
+//        dtm.setRowCount(0);
 
         if (!showAll) {
             for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
@@ -136,12 +137,16 @@ public class HistoryReader extends JFrame {
             }
         }
 
-        for (String id : evIds) {
+//        for (String id : evIds) {
+
+        window.clearHistoryVector();
+
+        for (Event ev : eventsall) {
 
             eventTitleAdded = false;
 
 //            Event ev = events.get(cal);
-            Event ev = events.get(id);
+//                Event ev = events.get(id);
 
             Event.Document doc = ev.Document;
 
@@ -235,6 +240,9 @@ public class HistoryReader extends JFrame {
                 }
             }
         }
+        //HERE insert vector into table history
+        window.insertVectorHistoryInTable();
+//        }
     }
 
     private static void addEventTitle(String val1, String val2) {
@@ -278,7 +286,6 @@ public class HistoryReader extends JFrame {
 
         return countCheck == 0 || countCheck == filter.size();
     }
-
 
 
     private static void rewriteFilterTable() {
