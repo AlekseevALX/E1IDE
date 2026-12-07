@@ -113,7 +113,7 @@ public class HistoryReader extends JFrame {
                     filter.put(field, false);
                 }
             }
-            rewriteFilterTable();
+//            rewriteFilterTable();
         }
     }
 
@@ -122,7 +122,7 @@ public class HistoryReader extends JFrame {
         boolean eventTitleAdded;
         boolean showAll;
         ArrayList<String> filterFields = new ArrayList<>();
-        String search = window.getSearchHistoryField();
+
         showAll = checkIfFilterAll();
 
 //        refreshFilterCollection();
@@ -154,7 +154,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecAddDoc> recAddDoc = doc.add;
 
                 for (Event.RecAddDoc r : recAddDoc) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Добавлено", r.key, "nemo my name", r.val, search)) {
+                    if ((showAll ) || fieldMustPrinted(filterFields, "Добавлено", r.key, "nemo my name", r.val)) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -168,7 +168,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecChangeDoc> recChangeDoc = doc.change;
 
                 for (Event.RecChangeDoc r : recChangeDoc) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Изменено", r.key, r.old, r.New, search)) {
+                    if ((showAll ) || fieldMustPrinted(filterFields, "Изменено", r.key, r.old, r.New)) {  //filter insert here
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -181,7 +181,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecDeleteDoc> recDeleteDoc = doc.delete;
 
                 for (Event.RecDeleteDoc r : recDeleteDoc) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Удалено", r.key, r.val, "nemo my name", search)) {
+                    if ((showAll ) || fieldMustPrinted(filterFields, "Удалено", r.key, r.val, "nemo my name")) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -198,7 +198,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecAddProc> recAddProc = proc.add;
 
                 for (Event.RecAddProc r : recAddProc) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Добавлено", "Маршрут", "nemo my name", r.text, search)) {
+                    if ((showAll) || fieldMustPrinted(filterFields, "Добавлено", "Маршрут", "nemo my name", r.text)) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -216,7 +216,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecAddLink> recAddLink = links.add;
 
                 for (Event.RecAddLink r : recAddLink) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Добавлено", "Прикреплена ссылка на документ", "nemo my name", r.key, search)) {
+                    if ((showAll) || fieldMustPrinted(filterFields, "Добавлено", "Прикреплена ссылка на документ", "nemo my name", r.key)) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -229,7 +229,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecDelLink> recDelLink = links.delete;
 
                 for (Event.RecDelLink r : recDelLink) {
-                    if ((showAll && search.isEmpty()) || fieldMustPrinted(filterFields, "Удалено", "Удалена ссылка на документ", r.key, "nemo my name", search)) {
+                    if ((showAll) || fieldMustPrinted(filterFields, "Удалено", "Удалена ссылка на документ", r.key, "nemo my name")) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -252,24 +252,25 @@ public class HistoryReader extends JFrame {
         window.addHistoryTableRow(val1, val2, "", "");
     }
 
-    private static boolean fieldMustPrinted(ArrayList<String> filterFields, String act, String key, String old, String New, String search) {
+    private static boolean fieldMustPrinted(ArrayList<String> filterFields, String act, String key, String old, String New) {
 
-        if (filterFields.isEmpty() && search.isEmpty()) return true;
+        if (filterFields.isEmpty()) return true;
 
-        if (search.isEmpty()) {
-            return filterFields.contains(key);
-        }
+//        if (search.isEmpty()) {
+//            return filterFields.contains(key);
+//        }
 
-        boolean sAct = act.toLowerCase().contains(search.toLowerCase());
-        boolean sKey = key.toLowerCase().contains(search.toLowerCase());
-        boolean sOld = old.toLowerCase().contains(search.toLowerCase());
-        boolean sNew = New.toLowerCase().contains(search.toLowerCase());
+//        boolean sAct = act.toLowerCase().contains(search.toLowerCase());
+//        boolean sKey = key.toLowerCase().contains(search.toLowerCase());
+//        boolean sOld = old.toLowerCase().contains(search.toLowerCase());
+//        boolean sNew = New.toLowerCase().contains(search.toLowerCase());
 
-        if (filterFields.isEmpty()) {
-            return sAct || sKey || sOld || sNew;
-        }
+//        if (filterFields.isEmpty()) {
+//            return sAct || sKey || sOld || sNew;
+//        }
 
-        return filterFields.contains(key) && (sAct || sKey || sOld || sNew);
+//        return filterFields.contains(key) && (sAct || sKey || sOld || sNew);
+        return filterFields.contains(key);
     }
 
     static void addFilterTableRow(String field, boolean val) {
@@ -288,21 +289,21 @@ public class HistoryReader extends JFrame {
     }
 
 
-    private static void rewriteFilterTable() {
-        String srch = window.getSearchFilterField();
-        dtmFilt.setRowCount(0);
-        for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
-            if (!srch.isEmpty() && entry.getKey().toLowerCase().contains(srch.toLowerCase())) {
-                addFilterTableRow(entry.getKey(), entry.getValue());
-            } else if (srch.isEmpty()) {
-                addFilterTableRow(entry.getKey(), entry.getValue());
-            }
-        }
-    }
+//    private static void rewriteFilterTable() {
+//        String srch = window.getSearchFilterField();
+//        dtmFilt.setRowCount(0);
+//        for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
+//            if (!srch.isEmpty() && entry.getKey().toLowerCase().contains(srch.toLowerCase())) {
+//                addFilterTableRow(entry.getKey(), entry.getValue());
+//            } else if (srch.isEmpty()) {
+//                addFilterTableRow(entry.getKey(), entry.getValue());
+//            }
+//        }
+//    }
 
     public static void searchInFilter() {
         refreshFilterCollection();
-        rewriteFilterTable();
+//        rewriteFilterTable();
     }
 
     public static void refreshFilterCollection() {
@@ -314,7 +315,7 @@ public class HistoryReader extends JFrame {
     public static void goClearFilter() {
         filter.replaceAll((k, v) -> false);
 
-        rewriteFilterTable();
+//        rewriteFilterTable();
     }
 
     public static void searchInHistory() {

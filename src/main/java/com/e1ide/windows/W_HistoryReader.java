@@ -15,28 +15,27 @@ import java.util.Vector;
 public class W_HistoryReader extends JFrame {
     private JPanel buttonsPanel;
     private JPanel propertiesPanel;
-    private JPanel filterSearchPanel;
-    private JPanel historySearchPanel;
+
     private JButton start;
     private JButton filepath;
-    private JButton searchFilter;
-    private JButton clearFilter;
-    private JButton searchHistory;
+
     private JFileChooser fileChooser;
     public JTable tableHistory;
     public JTable tableFilter;
+    public JTable tableSeek;
     //    private String[] tableRow;
     private JTabbedPane tabbedPane;
     private JTextField filePathField = new JTextField();
-    private JTextField searchFilterField;
-    private JTextField searchHistoryField;
+
     private JCheckBox filter;
     private JCheckBox seek;
 
     private JPanel filterTabPanel;
+    private JPanel seekTabPanel;
     private JPanel historyTabPanel;
     private DefaultTableModel dtm;
     private DefaultTableModel dtmFilt;
+    private DefaultTableModel dtmSeek;
     private Vector<Vector<Object>> historyTableVector = new Vector<>();
     private Vector<Object> historyTableRowVector;
     private Vector<Object> historyColVector = new Vector<>();
@@ -61,11 +60,12 @@ public class W_HistoryReader extends JFrame {
         tabbedPane = new JTabbedPane();
         tableHistory = new JTable();
         tableFilter = new JTable();
+        tableSeek = new JTable();
         propertiesPanel = new JPanel();
-        filterSearchPanel = new JPanel();
-        historySearchPanel = new JPanel();
         filterTabPanel = new JPanel();
         filterTabPanel.setLayout(new GridBagLayout());
+        seekTabPanel = new JPanel();
+        seekTabPanel.setLayout(new GridBagLayout());
         historyTabPanel = new JPanel();
         historyTabPanel.setLayout(new GridBagLayout());
 //        dtm = (DefaultTableModel) tableHistory.getModel();
@@ -100,46 +100,30 @@ public class W_HistoryReader extends JFrame {
             }
         };
 
-        searchFilterField = new JTextField();
-        searchFilterField.setPreferredSize(new Dimension(800, 27));
-        searchHistoryField = new JTextField();
-        searchHistoryField.setPreferredSize(new Dimension(800, 27));
-//        searchFilter = new JButton();
-        searchFilter = new JButton("Search");
-        searchHistory = new JButton("Search");
-        clearFilter = new JButton("Clear");
-        clearFilter.setActionCommand("clearFilter");
-        clearFilter.addActionListener(buttonsListener);
-        searchFilter.setActionCommand("searchInFilter");
-        searchFilter.addActionListener(buttonsListener);
-        searchHistory.setActionCommand("searchInHistory");
-        searchHistory.addActionListener(buttonsListener);
-        filterSearchPanel.add(searchFilterField);
-        filterSearchPanel.add(searchFilter);
-        filterSearchPanel.add(clearFilter);
-        historySearchPanel.add(searchHistoryField);
-        historySearchPanel.add(searchHistory);
-        filterTabPanel.add(filterSearchPanel, searchConstr);
-        historyTabPanel.add(historySearchPanel, searchConstr);
 
         JScrollPane jScrollPaneHistory = new JScrollPane();
         JScrollPane jScrollPaneFilter = new JScrollPane();
+        JScrollPane jScrollPaneSeek = new JScrollPane();
 //        JScrollPane jScrollPaneTabs = new JScrollPane();
         filterTabPanel.add(jScrollPaneFilter, tableConstr);
+        seekTabPanel.add(jScrollPaneSeek, tableConstr);
         historyTabPanel.add(jScrollPaneHistory, tableConstr);
 //        tabbedPane.addTab("History", jScrollPaneHistory);
         tabbedPane.addTab("History", historyTabPanel);
 //        tabbedPane.addTab("Filter", jScrollPaneFilter);
 //        tabbedPane.addTab("Filter", filterPanel);
         tabbedPane.addTab("Filter", filterTabPanel);
+        tabbedPane.add("Seek", seekTabPanel);
         tabbedPane.addTab("Properties", propertiesPanel);
 
 
         jScrollPaneHistory.add(tableHistory);
         jScrollPaneFilter.add(tableFilter);
+        jScrollPaneSeek.add(tableSeek);
 
         jScrollPaneHistory.setViewportView(tableHistory);
         jScrollPaneFilter.setViewportView(tableFilter);
+        jScrollPaneSeek.setViewportView(tableSeek);
 
         getContentPane().add(BorderLayout.EAST, buttonsPanel);
         getContentPane().add(tabbedPane);
@@ -185,7 +169,22 @@ public class W_HistoryReader extends JFrame {
                 return super.getColumnClass(columnIndex);
             }
         };
+
         tableFilter.setModel(dtmFilt);
+
+        dtmSeek = new DefaultTableModel(new Object[]{"Поле", "Следить"}, 0) {
+            @Override
+            public Class<?> getColumnClass(int columnIndex) {
+                if (columnIndex == 0) {
+                    return super.getColumnClass(columnIndex);
+                } else if (columnIndex == 1) {
+                    return Boolean.class;
+                }
+                return super.getColumnClass(columnIndex);
+            }
+        };
+
+        tableSeek.setModel(dtmSeek);
 
         historyColVector = new Vector<>();
         historyColVector.add("Действие");
@@ -281,14 +280,6 @@ public class W_HistoryReader extends JFrame {
 
     public DefaultTableModel getDtmFilt() {
         return dtmFilt;
-    }
-
-    public String getSearchHistoryField() {
-        return searchHistoryField.getText();
-    }
-
-    public String getSearchFilterField() {
-        return searchFilterField.getText();
     }
 
     public void clearHistoryVector() {
