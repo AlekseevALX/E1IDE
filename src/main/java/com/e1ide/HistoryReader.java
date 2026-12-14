@@ -11,22 +11,26 @@ import java.util.List;
 public class HistoryReader extends JFrame {
 
 
-    //    private ArrayList<Calendar> dates = new ArrayList<>();
     private static ArrayList<String> evIds = new ArrayList<>();
-    //    private static HashMap<String, Event> events = new HashMap<>();
     private static ArrayList<Event> eventsall = new ArrayList<>();
     private static AllFields allFields = new AllFields();
     private static HashMap<String, Boolean> filter = new HashMap<>();
     private static HashMap<String, Boolean> seek = new HashMap<>();
-    //    private static DefaultTableModel dtm;
     private static DefaultTableModel dtmFilt;
+    private static DefaultTableModel dtmSeek;
     public static W_HistoryReader window = new W_HistoryReader();
-
-//    private static Vector<Vector<Object>> filter = new Vector<>();
 
     // Конструктор для создания окна
     public HistoryReader() {
 
+    }
+
+    public static boolean getFilterKeyValue(String key){
+        return filter.getOrDefault(key, false);
+    }
+
+    public static boolean getSeekKeyValue(String key){
+        return seek.getOrDefault(key, false);
     }
 
     public static void main(String[] args) {
@@ -34,6 +38,7 @@ public class HistoryReader extends JFrame {
 //        HistoryReader window = new HistoryReader();
 //        dtm = window.getDtm();
         dtmFilt = window.getDtmFilt();
+        dtmSeek = window.getDtmSeek();
         // Делаем окно видимым
         window.setVisible(true);
     }
@@ -48,6 +53,8 @@ public class HistoryReader extends JFrame {
 //        dates.clear();
         evIds.clear();
         eventsall.clear();
+        filter.clear();
+        seek.clear();
 
         String[] spltStr;
         String evId;
@@ -90,16 +97,11 @@ public class HistoryReader extends JFrame {
             eventsall.add(event);
         }
 
-//        ParsingDocMassive.startSearching(eventsall);
+//        ParsingDocMassive.startSearching(eventsall); //DO NOT DELETE!
 
     }
 
     public static void fillTheTables() {
-
-//        refreshFilterCollection();
-//        dtm.setRowCount(0);
-//        window.tableHistory.setModel(dtm);
-        dtmFilt.setRowCount(0);
 
         ArrayList<String> fields;
 
@@ -112,8 +114,13 @@ public class HistoryReader extends JFrame {
                 if (!filter.containsKey(field)) {
                     filter.put(field, false);
                 }
+
+                if (!seek.containsKey(field)) {
+                    seek.put(field, false);
+                }
             }
-//            rewriteFilterTable();
+            rewriteFilterTable();
+            rewriteSeekTable();
         }
     }
 
@@ -125,10 +132,6 @@ public class HistoryReader extends JFrame {
 
         showAll = checkIfFilterAll();
 
-//        refreshFilterCollection();
-
-//        dtm.setRowCount(0);
-
         if (!showAll) {
             for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
                 if (entry.getValue()) {
@@ -136,8 +139,6 @@ public class HistoryReader extends JFrame {
                 }
             }
         }
-
-//        for (String id : evIds) {
 
         window.clearHistoryVector();
 
@@ -154,7 +155,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecAddDoc> recAddDoc = doc.add;
 
                 for (Event.RecAddDoc r : recAddDoc) {
-                    if ((showAll ) || fieldMustPrinted(filterFields, "Добавлено", r.key, "nemo my name", r.val)) {
+                    if ((showAll) || fieldMustPrinted(filterFields, "Добавлено", r.key, "nemo my name", r.val)) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -168,7 +169,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecChangeDoc> recChangeDoc = doc.change;
 
                 for (Event.RecChangeDoc r : recChangeDoc) {
-                    if ((showAll ) || fieldMustPrinted(filterFields, "Изменено", r.key, r.old, r.New)) {  //filter insert here
+                    if ((showAll) || fieldMustPrinted(filterFields, "Изменено", r.key, r.old, r.New)) {  //filter insert here
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -181,7 +182,7 @@ public class HistoryReader extends JFrame {
                 List<Event.RecDeleteDoc> recDeleteDoc = doc.delete;
 
                 for (Event.RecDeleteDoc r : recDeleteDoc) {
-                    if ((showAll ) || fieldMustPrinted(filterFields, "Удалено", r.key, r.val, "nemo my name")) {
+                    if ((showAll) || fieldMustPrinted(filterFields, "Удалено", r.key, r.val, "nemo my name")) {
                         if (!eventTitleAdded) {
                             addEventTitle(ev.getDate().getTime() + " ", ev.getAuthor());
                             eventTitleAdded = true;
@@ -239,6 +240,7 @@ public class HistoryReader extends JFrame {
                     }
                 }
             }
+            //HERE if eventTitleAdded - add seeking fields
         }
         //HERE insert vector into table history
         window.insertVectorHistoryInTable();
@@ -255,6 +257,8 @@ public class HistoryReader extends JFrame {
     private static boolean fieldMustPrinted(ArrayList<String> filterFields, String act, String key, String old, String New) {
 
         if (filterFields.isEmpty()) return true;
+
+        if (!window.getFiltercheckBox()) return true;
 
 //        if (search.isEmpty()) {
 //            return filterFields.contains(key);
@@ -274,10 +278,16 @@ public class HistoryReader extends JFrame {
     }
 
     static void addFilterTableRow(String field, boolean val) {
-        dtmFilt.addRow(new Object[]{field, val});
+        window.addFilterTableRow(field, val);
+    }
+
+    static void addSeekTableRow(String field, boolean val) {
+        window.addSeekTableRow(field, val);
     }
 
     private static boolean checkIfFilterAll() {
+
+        if (!window.getFiltercheckBox()) return true;
 
         int countCheck = 0;
 
@@ -288,38 +298,43 @@ public class HistoryReader extends JFrame {
         return countCheck == 0 || countCheck == filter.size();
     }
 
+    public static void rewriteFilterTable() {
 
-//    private static void rewriteFilterTable() {
-//        String srch = window.getSearchFilterField();
-//        dtmFilt.setRowCount(0);
-//        for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
-//            if (!srch.isEmpty() && entry.getKey().toLowerCase().contains(srch.toLowerCase())) {
-//                addFilterTableRow(entry.getKey(), entry.getValue());
-//            } else if (srch.isEmpty()) {
-//                addFilterTableRow(entry.getKey(), entry.getValue());
-//            }
-//        }
-//    }
+        window.clearFilterVector();
 
-    public static void searchInFilter() {
-        refreshFilterCollection();
-//        rewriteFilterTable();
+        for (Map.Entry<String, Boolean> entry : filter.entrySet()) {
+            addFilterTableRow(entry.getKey(), entry.getValue());
+        }
+
+        window.insertVectorFilterInTable();
     }
 
-    public static void refreshFilterCollection() {
-        for (int i = 0; i < dtmFilt.getRowCount(); i++) {
-            filter.put((String) dtmFilt.getValueAt(i, 0), (boolean) dtmFilt.getValueAt(i, 1));
+    public static void rewriteSeekTable() {
+
+        window.clearSeekVector();
+
+        for (Map.Entry<String, Boolean> entry : seek.entrySet()) {
+            addSeekTableRow(entry.getKey(), entry.getValue());
         }
+
+        window.insertVectorSeekInTable();
+
+    }
+
+    public static void rewriteTableHistory(){
+        fillTheTableHistory();
+    }
+
+    public static void correctFilter(String key, boolean val) {
+        filter.put(key, val);
+    }
+
+    public static void correctSeek(String key, boolean val) {
+        seek.put(key, val);
     }
 
     public static void goClearFilter() {
         filter.replaceAll((k, v) -> false);
-
-//        rewriteFilterTable();
-    }
-
-    public static void searchInHistory() {
-        fillTheTableHistory();
     }
 
     static Calendar ParseDate(String s) {

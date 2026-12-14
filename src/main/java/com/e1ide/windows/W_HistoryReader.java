@@ -3,7 +3,9 @@ package com.e1ide.windows;
 import com.e1ide.HistoryReader;
 
 import javax.swing.*;
+import javax.swing.event.TableModelEvent;
 import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableModel;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -37,8 +39,14 @@ public class W_HistoryReader extends JFrame {
     private DefaultTableModel dtmFilt;
     private DefaultTableModel dtmSeek;
     private Vector<Vector<Object>> historyTableVector = new Vector<>();
+    private Vector<Vector<Object>> filterTableVector = new Vector<>();
+    private Vector<Vector<Object>> seekTableVector = new Vector<>();
     private Vector<Object> historyTableRowVector;
+    private Vector<Object> filterTableRowVector;
+    private Vector<Object> seekTableRowVector;
     private Vector<Object> historyColVector = new Vector<>();
+    private Vector<Object> seekColVector = new Vector<>();
+    private Vector<Object> filterColVector = new Vector<>();
 
     public W_HistoryReader() throws HeadlessException {
 
@@ -92,10 +100,12 @@ public class W_HistoryReader extends JFrame {
 
                 if (source == filter) {
                     System.out.println("Чекбокс фильтр " + isSelected);
+                    HistoryReader.fillTheTables();
                 }
 
                 if (source == seek) {
                     System.out.println("Чекбокс следить " + isSelected);
+                    HistoryReader.fillTheTables();
                 }
             }
         };
@@ -156,9 +166,11 @@ public class W_HistoryReader extends JFrame {
         propertiesPanel.add(filePathField);
         propertiesPanel.add(filepath);
 
-
+        filterColVector = new Vector<>();
+        filterColVector.add("Поле");
+        filterColVector.add("Выбрать");
 //        DefaultTableModel dtm = (DefaultTableModel) tableHistory.getModel();
-        dtmFilt = new DefaultTableModel(new Object[]{"Поле", "Выбрать"}, 0) {
+        dtmFilt = new DefaultTableModel(filterColVector, 0) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
                 if (columnIndex == 0) {
@@ -172,7 +184,11 @@ public class W_HistoryReader extends JFrame {
 
         tableFilter.setModel(dtmFilt);
 
-        dtmSeek = new DefaultTableModel(new Object[]{"Поле", "Следить"}, 0) {
+        seekColVector = new Vector<>();
+        seekColVector.add("Поле");
+        seekColVector.add("Выбрать");
+
+        dtmSeek = new DefaultTableModel(seekColVector, 0) {
             @Override
             public Class<?> getColumnClass(int columnIndex) {
                 if (columnIndex == 0) {
@@ -212,25 +228,155 @@ public class W_HistoryReader extends JFrame {
         tableHistory.setModel(dtm);
         tableHistory.setRowHeight(20);
 
-
         tableHistory.getColumnModel().getColumn(0).setPreferredWidth(200);
         tableHistory.getColumnModel().getColumn(1).setPreferredWidth(500);
         tableHistory.getColumnModel().getColumn(2).setPreferredWidth(400);
         tableHistory.getColumnModel().getColumn(3).setPreferredWidth(400);
 
-        InputMap inputMap = historyTabPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        dtmFilt.addTableModelListener(e -> {
+            int checkboxColumnIndex = 1;
+            if (e.getType() == TableModelEvent.UPDATE) {
+                int row = e.getFirstRow();
+                int column = e.getColumn();
+
+                if (column == checkboxColumnIndex) {
+                    TableModel model = (TableModel) e.getSource();
+                    Boolean isChecked = (Boolean) model.getValueAt(row, column);
+                    if (Boolean.TRUE.equals(isChecked)) {
+                        System.out.println("Чекбокс установлен в строке: " + row);
+                        HistoryReader.correctFilter((String) model.getValueAt(row, 0), true);
+                        HistoryReader.rewriteTableHistory();
+                        // Здесь ваша логика при включении
+                    } else {
+                        System.out.println("Чекбокс снят в строке: " + row);
+                        HistoryReader.correctFilter((String) model.getValueAt(row, 0), false);
+                        HistoryReader.rewriteTableHistory();
+                        // Здесь ваша логика при выключении
+                    }
+                }
+            }
+        });
+
+        dtmSeek.addTableModelListener(e -> {
+            int checkboxColumnIndex = 1;
+            if (e.getType() == TableModelEvent.UPDATE) {
+                int row = e.getFirstRow();
+                int column = e.getColumn();
+
+                if (column == checkboxColumnIndex) {
+                    TableModel model = (TableModel) e.getSource();
+                    Boolean isChecked = (Boolean) model.getValueAt(row, column);
+                    if (Boolean.TRUE.equals(isChecked)) {
+                        System.out.println("Чекбокс установлен в строке: " + row);
+                        HistoryReader.correctSeek((String) model.getValueAt(row, 0), true);
+                        HistoryReader.rewriteTableHistory();
+                        // Здесь ваша логика при включении
+                    } else {
+                        System.out.println("Чекбокс снят в строке: " + row);
+                        HistoryReader.correctSeek((String) model.getValueAt(row, 0), false);
+                        HistoryReader.rewriteTableHistory();
+                        // Здесь ваша логика при выключении
+                    }
+                }
+            }
+        });
+
+        dtm.addTableModelListener(e -> {
+            int checkboxFilterColumnIndex = 4;
+            int checkboxSeekColumnIndex = 5;
+            if (e.getType() == TableModelEvent.UPDATE) {
+                int row = e.getFirstRow();
+                int column = e.getColumn();
+
+                if (column == checkboxFilterColumnIndex) {
+                    TableModel model = (TableModel) e.getSource();
+                    Boolean isChecked = (Boolean) model.getValueAt(row, column);
+                    if (Boolean.TRUE.equals(isChecked)) {
+                        System.out.println("Чекбокс Фильтр установлен в строке: " + row);
+                        HistoryReader.correctFilter((String) model.getValueAt(row, 1), true);
+                        HistoryReader.rewriteFilterTable();
+                        HistoryReader.rewriteTableHistory();
+                    } else {
+                        System.out.println("Чекбокс Фильтр снят в строке: " + row);
+                        HistoryReader.correctFilter((String) model.getValueAt(row, 1), false);
+                        HistoryReader.rewriteFilterTable();
+                        HistoryReader.rewriteTableHistory();
+                    }
+                }
+
+                if (column == checkboxSeekColumnIndex) {
+                    TableModel model = (TableModel) e.getSource();
+                    Boolean isChecked = (Boolean) model.getValueAt(row, column);
+                    if (Boolean.TRUE.equals(isChecked)) {
+                        System.out.println("Чекбокс Следить установлен в строке: " + row);
+                        HistoryReader.correctSeek((String) model.getValueAt(row, 1), true);
+                        HistoryReader.rewriteSeekTable();
+                        HistoryReader.rewriteTableHistory();
+                    } else {
+                        System.out.println("Чекбокс Следить снят в строке: " + row);
+                        HistoryReader.correctSeek((String) model.getValueAt(row, 1), false);
+                        HistoryReader.rewriteSeekTable();
+                        HistoryReader.rewriteTableHistory();
+                    }
+                }
+            }
+        });
+
+        InputMap inputMapHistory = historyTabPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        InputMap inputMapFilter = filterTabPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
+        InputMap inputMapSeek = seekTabPanel.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
 
         KeyStroke keyStroke = KeyStroke.getKeyStroke("control F");
-        inputMap.put(keyStroke, "findAction");
+        inputMapHistory.put(keyStroke, "findAction");
+        inputMapFilter.put(keyStroke, "findAction");
+        inputMapSeek.put(keyStroke, "findAction");
 
-        ActionMap actionMap = historyTabPanel.getActionMap();
+        ActionMap actionMapHistory = historyTabPanel.getActionMap();
+        ActionMap actionMapFilter = filterTabPanel.getActionMap();
+        ActionMap actionMapSeek = seekTabPanel.getActionMap();
 
-        actionMap.put("findAction", new AbstractAction() {
+        actionMapHistory.put("findAction", new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
                 System.out.println("Start searching!!!");
 
-                W_Search windowSearch = new W_Search(tableHistory);
+                W_Search windowSearch = new W_Search(tableHistory, "History");
+                windowSearch.setVisible(true);
+
+//                searchHistoryField.requestFocusInWindow();
+
+//                tableHistory.setRowSelectionInterval(98,100);
+//                tableHistory.scrollRectToVisible(tableHistory.getCellRect(98, 1, true));
+//                tableHistory.addRowSelectionInterval(105, 106);
+//                tableHistory.addRowSelectionInterval(108, 110);
+//                tableHistory.addRowSelectionInterval(125, 125);
+            }
+        });
+
+        actionMapFilter.put("findAction", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                System.out.println("Start searching!!!");
+
+                W_Search windowSearch = new W_Search(tableFilter, "Filter");
+                windowSearch.setVisible(true);
+
+//                searchHistoryField.requestFocusInWindow();
+
+//                tableHistory.setRowSelectionInterval(98,100);
+//                tableHistory.scrollRectToVisible(tableHistory.getCellRect(98, 1, true));
+//                tableHistory.addRowSelectionInterval(105, 106);
+//                tableHistory.addRowSelectionInterval(108, 110);
+//                tableHistory.addRowSelectionInterval(125, 125);
+            }
+        });
+
+        actionMapSeek.put("findAction", new AbstractAction() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                System.out.println("Start searching!!!");
+
+                W_Search windowSearch = new W_Search(tableSeek, "Seek");
                 windowSearch.setVisible(true);
 
 //                searchHistoryField.requestFocusInWindow();
@@ -253,15 +399,9 @@ public class W_HistoryReader extends JFrame {
                 refreshAll();
             } else if (command.equals("ChooseFile")) {
                 chooseFile();
-            } else if (command.equals("searchInFilter")) {
-                HistoryReader.searchInFilter();
             } else if (command.equals("clearFilter")) {
                 HistoryReader.goClearFilter();
-            } else if (command.equals("searchInHistory")) {
-                HistoryReader.searchInHistory();
             }
-
-
         }
     }
 
@@ -282,8 +422,20 @@ public class W_HistoryReader extends JFrame {
         return dtmFilt;
     }
 
+    public DefaultTableModel getDtmSeek() {
+        return dtmSeek;
+    }
+
     public void clearHistoryVector() {
         historyTableVector.clear();
+    }
+
+    public void clearFilterVector() {
+        filterTableVector.clear();
+    }
+
+    public void clearSeekVector() {
+        seekTableVector.clear();
     }
 
     public void addHistoryTableRow(String val1, String val2, String val3, String val4) {
@@ -292,31 +444,61 @@ public class W_HistoryReader extends JFrame {
         val3 = val3.trim();
         val4 = val4.trim();
 
-//        String[] tr = new String[4];
-//        tr[0] = val1;
-//        tr[1] = val2;
-//        tr[2] = val3;
-//        tr[3] = val4;
-//        dtm.addRow(tr);
+        boolean filter = HistoryReader.getFilterKeyValue(val2);
+        boolean seek = HistoryReader.getSeekKeyValue(val2);
 
         historyTableRowVector = new Vector<>();
         historyTableRowVector.add(val1);
         historyTableRowVector.add(val2);
         historyTableRowVector.add(val3);
         historyTableRowVector.add(val4);
+        historyTableRowVector.add(filter);
+        historyTableRowVector.add(seek);
 
         historyTableVector.add(historyTableRowVector);
 
     }
 
+    public void addFilterTableRow(String val1, boolean val2) {
+        val1 = val1.trim();
+
+        filterTableRowVector = new Vector<>();
+        filterTableRowVector.add(val1);
+        filterTableRowVector.add(val2);
+
+        filterTableVector.add(filterTableRowVector);
+
+    }
+
+    public void addSeekTableRow(String val1, boolean val2) {
+        val1 = val1.trim();
+
+        seekTableRowVector = new Vector<>();
+        seekTableRowVector.add(val1);
+        seekTableRowVector.add(val2);
+
+        seekTableVector.add(seekTableRowVector);
+
+    }
+
     public void insertVectorHistoryInTable() {
-//        dtm.setRowCount(0);
         dtm.setDataVector(historyTableVector, historyColVector);
+    }
+
+    public void insertVectorFilterInTable() {
+        dtmFilt.setDataVector(filterTableVector, filterColVector);
+    }
+
+    public void insertVectorSeekInTable() {
+        dtmSeek.setDataVector(seekTableVector, seekColVector);
     }
 
     private void refreshAll() {
         HistoryReader.parseFile(filePathField.getText());
         HistoryReader.fillTheTables();
-        HistoryReader.refreshFilterCollection();
+    }
+
+    public boolean getFiltercheckBox() {
+        return filter.isSelected();
     }
 }
