@@ -501,4 +501,8 @@ public class W_HistoryReader extends JFrame {
     public boolean getFiltercheckBox() {
         return filter.isSelected();
     }
+
+    public boolean getSeekCheckBox(){
+        return seek.isSelected();
+    }
 }

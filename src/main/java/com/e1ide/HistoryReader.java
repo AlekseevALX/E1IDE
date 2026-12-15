@@ -16,20 +16,21 @@ public class HistoryReader extends JFrame {
     private static AllFields allFields = new AllFields();
     private static HashMap<String, Boolean> filter = new HashMap<>();
     private static HashMap<String, Boolean> seek = new HashMap<>();
-    private static DefaultTableModel dtmFilt;
-    private static DefaultTableModel dtmSeek;
+    //    private static DefaultTableModel dtmFilt;
+//    private static DefaultTableModel dtmSeek;
     public static W_HistoryReader window = new W_HistoryReader();
+    private static HistoryChronology chron;
 
     // Конструктор для создания окна
     public HistoryReader() {
 
     }
 
-    public static boolean getFilterKeyValue(String key){
+    public static boolean getFilterKeyValue(String key) {
         return filter.getOrDefault(key, false);
     }
 
-    public static boolean getSeekKeyValue(String key){
+    public static boolean getSeekKeyValue(String key) {
         return seek.getOrDefault(key, false);
     }
 
@@ -37,8 +38,8 @@ public class HistoryReader extends JFrame {
         // Создаём экземпляр нашего окна
 //        HistoryReader window = new HistoryReader();
 //        dtm = window.getDtm();
-        dtmFilt = window.getDtmFilt();
-        dtmSeek = window.getDtmSeek();
+//        dtmFilt = window.getDtmFilt();
+//        dtmSeek = window.getDtmSeek();
         // Делаем окно видимым
         window.setVisible(true);
     }
@@ -92,6 +93,7 @@ public class HistoryReader extends JFrame {
             event.setAuthor(author);
             event.setDate(date);
             event.setDocID(docID);
+            event.setEvID(Integer.parseInt(evId));
             evIds.add(evId);
 //            events.put(evId, event);
             eventsall.add(event);
@@ -99,6 +101,65 @@ public class HistoryReader extends JFrame {
 
 //        ParsingDocMassive.startSearching(eventsall); //DO NOT DELETE!
 
+    }
+
+    public static void fillTheObjectHistoryChronology() {
+        chron = new HistoryChronology(allFields.getFields());
+
+//        for (Event ev : eventsall) {
+        for (int i = eventsall.size() - 1; i >= 0; i--) {
+            Event ev = eventsall.get(i);
+
+            Event.Document doc = ev.Document;
+
+            if (doc != null) {
+                List<Event.RecAddDoc> recAddDoc = doc.add;
+
+                for (Event.RecAddDoc r : recAddDoc) {
+                    chron.correctCurrentStateField(r.key, r.val);
+                }
+
+                List<Event.RecChangeDoc> recChangeDoc = doc.change;
+
+                for (Event.RecChangeDoc r : recChangeDoc) {
+                    chron.correctCurrentStateField(r.key, r.New);
+                }
+
+                List<Event.RecDeleteDoc> recDeleteDoc = doc.delete;
+
+                for (Event.RecDeleteDoc r : recDeleteDoc) {
+                    chron.correctCurrentStateField(r.key, "");
+                }
+            }
+
+//            Event.Processes proc = ev.Processes;
+//
+//            if (proc != null) {
+//                List<Event.RecAddProc> recAddProc = proc.add;
+//
+//                for (Event.RecAddProc r : recAddProc) {
+//                    chron.correctCurrentStateField("Маршрут", r.text);
+//                }
+//            }
+
+//            Event.DocumentLinks links = ev.DocumentLinks;
+//
+//            if (links != null) {
+//                List<Event.RecAddLink> recAddLink = links.add;
+//
+//                for (Event.RecAddLink r : recAddLink) {
+//                    chron.correctCurrentStateField("Прикреплена ссылка на документ", r.key); //HERE
+//                }
+//
+//                List<Event.RecDelLink> recDelLink = links.delete;
+//
+//                for (Event.RecDelLink r : recDelLink) {
+//                    chron.correctCurrentStateField("Удалена ссылка на документ", r.key);
+//                }
+//            }
+
+            chron.fixTheCurrentState(ev.getEvID());
+        }
     }
 
     public static void fillTheTables() {
@@ -121,6 +182,9 @@ public class HistoryReader extends JFrame {
             }
             rewriteFilterTable();
             rewriteSeekTable();
+            if (chron == null) {
+                fillTheObjectHistoryChronology();
+            }
         }
     }
 
@@ -241,8 +305,16 @@ public class HistoryReader extends JFrame {
                 }
             }
             //HERE if eventTitleAdded - add seeking fields
+            if (window.getSeekCheckBox() && eventTitleAdded){
+                State state = chron.findStateForId(ev.getEvID());
+                HashMap<String, String> fldVals = state.getFieldsValues();
+                for (Map.Entry entry: fldVals.entrySet()){
+                    if (seek.containsKey(entry.getKey()) && seek.get(entry.getKey())){
+                        window.addHistoryTableRow("Состояние поля", (String) entry.getKey(),"",(String) entry.getValue());
+                    }
+                }
+            }
         }
-        //HERE insert vector into table history
         window.insertVectorHistoryInTable();
 //        }
     }
@@ -321,7 +393,7 @@ public class HistoryReader extends JFrame {
 
     }
 
-    public static void rewriteTableHistory(){
+    public static void rewriteTableHistory() {
         fillTheTableHistory();
     }
 
@@ -356,7 +428,7 @@ public class HistoryReader extends JFrame {
         return calendar;
     }
 
-    private static class AllFields {
+    static class AllFields {
         private ArrayList<String> fields = new ArrayList<String>();
 
         public void addNewField(String fieldName) {

@@ -13,6 +13,7 @@ public class Event {
     public Processes Processes;
     public DocumentLinks DocumentLinks;
     public String docID;
+    public int evID;
 
     public Calendar getDate() {
         return date;
@@ -36,6 +37,14 @@ public class Event {
 
     public void setDocID(String docID) {
         this.docID = docID;
+    }
+
+    public int getEvID() {
+        return evID;
+    }
+
+    public void setEvID(int evID) {
+        this.evID = evID;
     }
 
     class Document {
