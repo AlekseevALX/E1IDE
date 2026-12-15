@@ -69,7 +69,7 @@ public class HistoryReader extends JFrame {
         for (String s : listStr) {
             if (s.isEmpty()) continue;
 //            spltStr = s.split("#&#");
-            spltStr = s.split("#=");
+            spltStr = s.split("#="); //pupupu
 
             if (docID.isEmpty()) {
                 docID = spltStr[0].trim();
