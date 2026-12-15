@@ -69,7 +69,7 @@ public class HistoryReader extends JFrame {
         for (String s : listStr) {
             if (s.isEmpty()) continue;
 //            spltStr = s.split("#&#");
-            spltStr = s.split("#="); //pupupu
+            spltStr = s.split("#=");
 
             if (docID.isEmpty()) {
                 docID = spltStr[0].trim();
@@ -81,14 +81,14 @@ public class HistoryReader extends JFrame {
             date = ParseDate(spltStr[2].trim());
 //            evId = spltStr[0];
             evId = spltStr[4].trim();
-//            evId = evId.replace("\"", "").trim();
+            evId = evId.replace("\"", "").trim();
 //            author = spltStr[1];
             author = spltStr[5].trim();
 //            eventString = spltStr[3];
 
 
             eventString = spltStr[spltStr.length - 1].trim();
-            eventString = eventString.substring(1, eventString.length() - 1);
+//            eventString = eventString.substring(1, eventString.length() - 1);
             event = g.fromJson(eventString, Event.class);
             event.setAuthor(author);
             event.setDate(date);
