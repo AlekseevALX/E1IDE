@@ -72,22 +72,22 @@ public class HistoryReader extends JFrame {
             spltStr = s.split("#=");
 
             if (docID.isEmpty()) {
-                docID = spltStr[0];
+                docID = spltStr[0].trim();
             }
 
-            if (!docID.equals(spltStr[0])) continue;
+            if (!docID.equals(spltStr[0].trim())) continue;
 
 //            date = ParseDate(spltStr[2]);
-            date = ParseDate(spltStr[2]);
+            date = ParseDate(spltStr[2].trim());
 //            evId = spltStr[0];
-            evId = spltStr[4];
-            evId = evId.replace("\"", "").trim();
+            evId = spltStr[4].trim();
+//            evId = evId.replace("\"", "").trim();
 //            author = spltStr[1];
-            author = spltStr[5];
+            author = spltStr[5].trim();
 //            eventString = spltStr[3];
 
 
-            eventString = spltStr[spltStr.length - 1];
+            eventString = spltStr[spltStr.length - 1].trim();
             eventString = eventString.substring(1, eventString.length() - 1);
             event = g.fromJson(eventString, Event.class);
             event.setAuthor(author);
